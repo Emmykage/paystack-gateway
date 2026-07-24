@@ -1,0 +1,16 @@
+// import { Sequelize } from "sequelize";
+import { Sequelize } from 'sequelize-typescript'
+import config from '../../config/config'
+import { Donation } from '../models/Donation'
+
+const connection = new Sequelize({
+    dialect: 'postgres',
+    host: config.dbHost,
+    username: config.dbUser,
+    password: config.dbPassword,
+    database: config.dbName,
+    logging: false,
+    models: [Donation]
+})
+
+export default connection

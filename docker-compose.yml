@@ -1,0 +1,54 @@
+services:
+  postgres:
+    container_name: postgres
+    image: postgres
+    build:
+      context: .
+      dockerfile: ./Dockerfile
+    environment:
+      NODE_ENV: production
+    ports:
+      - 5432:5432
+    volumes:
+      - /data/pgdata:/data/pgdata
+
+    env_file:
+      - .env
+    networks: 
+      - web
+
+  online_payment:
+    depends_on:
+      - postgres
+    container_name: online_payment
+    build: .
+    volumes: 
+      - ./:/usr/src/app
+    ports: 
+      - '5000:5000'
+    command: npm run dev
+    networks: 
+      - web
+    restart: on-failure
+    
+
+  pgadmin: 
+    container_name: pgadmin
+    links:
+      - postgres
+    image: dpage/pgadmin4
+    ports: 
+    - "8080:80"
+    volumes: 
+    - /data/pgadmin:/root/.pgadmin
+    env_file: 
+    - .env
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@admin.com
+      PGADMIN_DEFAULT_PASSWORD: admin      
+    networks:
+    - web
+
+networks: 
+  web: 
+    driver: bridge
